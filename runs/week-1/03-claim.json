@@ -1,0 +1,7 @@
+{
+  "category": "claim",
+  "missing_fields": [],
+  "next_action": "draft",
+  "customer_message": "Thank you for contacting Harbourline about your claim question. A support agent can review your request.",
+  "confidence": 0.95
+}

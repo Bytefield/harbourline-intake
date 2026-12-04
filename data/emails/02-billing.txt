@@ -1,0 +1,3 @@
+From: alex@example.com
+Subject: Billing question
+My policy number is HL-10482. I was charged 85 GBP this month; can you check my bill?

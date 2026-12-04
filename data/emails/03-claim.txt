@@ -1,0 +1,3 @@
+From: sam@example.com
+Subject: Claim status
+Could you tell me the status of claim CL-2174?
