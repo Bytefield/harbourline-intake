@@ -4,6 +4,6 @@
     "policy_number"
   ],
   "next_action": "ask",
-  "customer_message": "Thank you for contacting Harbourline. Please provide your policy number so a support agent can review your request.",
+  "customer_message": "Thank you for contacting Harbourline. Could you please provide your policy number so a support agent can review your request?",
   "confidence": 0.9
 }

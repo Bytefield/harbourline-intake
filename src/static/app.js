@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 let runs = [];
-const label = {started:"Intake started",model_call_started:"Model call started",model_call_completed:"Model response received",model_call_failed:"Model call failed",validation_passed:"Schema validation passed",draft_prepared:"Review draft prepared",validation_failed:"Schema validation failed",retry_requested:"Correction requested",stopped:"Run stopped"};
+const label = {started:"Intake started",model_call_started:"Model call started",model_call_completed:"Model response received",model_call_failed:"Model call failed",validation_passed:"Schema validation passed",draft_prepared:"Review draft prepared",policy_evidence_missing:"Policy number not found",policy_confirmation_required:"Policy number requires confirmation",validation_failed:"Schema validation failed",retry_requested:"Correction requested",stopped:"Run stopped"};
 function notice(text){const n=$("notice");n.textContent=text;n.style.display="block";setTimeout(()=>n.style.display="none",3500)}
 function show(record){
   const item=record.intake;

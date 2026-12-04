@@ -1,7 +1,9 @@
 {
   "category": "coverage",
-  "missing_fields": [],
-  "next_action": "draft",
-  "customer_message": "Thank you for contacting Harbourline about your coverage question. A support agent can review your request.",
+  "missing_fields": [
+    "policy_number_confirmation"
+  ],
+  "next_action": "ask",
+  "customer_message": "Thank you for contacting Harbourline. Could you please confirm your policy number so a support agent can review your request?",
   "confidence": 0.95
 }

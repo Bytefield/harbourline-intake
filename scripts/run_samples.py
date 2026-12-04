@@ -19,6 +19,10 @@ def main() -> int:
     output.mkdir(parents=True, exist_ok=True)
     failures = 0
     with (output / "latest.jsonl").open("w", encoding="utf-8") as log:
+        # Invalidate the previous log before removing old outputs; an interrupted
+        # cleanup cannot appear to have a complete log for the current run.
+        for path in samples:
+            (output / f"{path.stem}.json").unlink(missing_ok=True)
         for path in samples:
             try:
                 result = run(path.read_text(encoding="utf-8"))

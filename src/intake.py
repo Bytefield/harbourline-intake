@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -37,12 +38,41 @@ class IntakeError(Exception):
         super().__init__(message)
         self.telemetry = telemetry
 
+# Conservative evidence check: an explicitly labelled identifier containing a digit.
+# This is not a supplier lookup or proof that the identifier belongs to the customer.
+POLICY_EVIDENCE = re.compile(
+    r"\b(?:policy\s*(?:number|no\.?|#)|p[oó]liza)\s*(?:is|es|:|#)\s*"
+    r"(?=[A-Za-z0-9-]{3,30}\b)(?=[A-Za-z0-9-]*\d)[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\b",
+    re.IGNORECASE,
+)
+MISSING_FIELD_LABELS = {
+    "policy_number": "policy number",
+    "policy_number_confirmation": "policy number",
+    "claim_id": "claim ID",
+    "claim_number": "claim number",
+    "customer_name": "name",
+    "billing_amount": "billing amount",
+}
+
+
 def prepare_review_draft(intake: Intake) -> str:
-    """Use review-safe wording; no assertion that a lookup or action occurred."""
+    """Use review-safe wording and ask for known missing fields explicitly."""
     if intake.next_action == "ask":
-        if "policy_number" in intake.missing_fields:
-            return "Thank you for contacting Harbourline. Please provide your policy number so a support agent can review your request."
-        return "Thank you for contacting Harbourline. A support agent can review your request and ask for any additional information needed."
+        actions = []
+        if "policy_number_confirmation" in intake.missing_fields and "policy_number" not in intake.missing_fields:
+            actions.append("confirm your policy number")
+        labels = list(dict.fromkeys(
+            MISSING_FIELD_LABELS[field]
+            for field in intake.missing_fields
+            if field in MISSING_FIELD_LABELS and field != "policy_number_confirmation"
+        ))
+        if labels:
+            actions.append("provide your " + ", ".join(labels))
+        if any(field not in MISSING_FIELD_LABELS for field in intake.missing_fields):
+            actions.append("provide any other relevant details")
+        if actions:
+            return f"Thank you for contacting Harbourline. Could you please {' and '.join(actions)} so a support agent can review your request?"
+        return "Thank you for contacting Harbourline. Could you please provide any additional details that would help a support agent review your request?"
     if intake.category == "other":
         return "Thank you for contacting Harbourline. A support agent can review your message."
     return f"Thank you for contacting Harbourline about your {intake.category} question. A support agent can review your request."
@@ -87,8 +117,17 @@ def run(email: str, client=None) -> Result:
         call = calls[0]
         try:
             intake = Intake.model_validate_json(call.function.arguments)
-            if intake.category == "coverage" and "policy_number" in intake.missing_fields and intake.next_action != "ask":
-                raise ValueError("Missing policy_number requires next_action ask")
+            if intake.missing_fields and intake.next_action != "ask":
+                raise ValueError("Missing fields require next_action ask")
+            if intake.category == "coverage":
+                if not POLICY_EVIDENCE.search(email):
+                    if "policy_number" not in intake.missing_fields:
+                        intake.missing_fields.append("policy_number")
+                    trace.append({"event": "policy_evidence_missing", "detail": "No explicitly labelled policy number found."})
+                elif "policy_number" not in intake.missing_fields and "policy_number_confirmation" not in intake.missing_fields:
+                    intake.missing_fields.append("policy_number_confirmation")
+                    trace.append({"event": "policy_confirmation_required", "detail": "A policy number was found but has not been verified."})
+                intake.next_action = "ask"
             intake.customer_message = prepare_review_draft(intake)
             trace.append({"event": "validation_passed", "call": step + 1})
             trace.append({"event": "draft_prepared", "detail": "Review-safe template applied by the application"})
