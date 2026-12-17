@@ -1,10 +1,11 @@
 import os
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, ExitStack
 from pathlib import Path
 from threading import Lock
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
+import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
@@ -14,6 +15,7 @@ from langgraph.types import Command
 from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from .http_sandbox import SandboxClient, sandbox_settings
 from .sandbox import Sandbox, ToolError
 from .workflow import build_graph, fixture_draft
 
@@ -53,7 +55,7 @@ def openai_drafter(client: OpenAI, model: str):
     return draft
 
 
-def make_app(*, data_dir: Path | None = None, max_steps: int | None = None, draft_reply=None):
+def make_app(*, data_dir: Path | None = None, max_steps: int | None = None, draft_reply=None, sandbox_http: httpx.Client | None = None):
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         load_dotenv(ROOT / ".env")
@@ -67,8 +69,16 @@ def make_app(*, data_dir: Path | None = None, max_steps: int | None = None, draf
             raise ValueError("WEEK3_DRAFT_MODE must be fixture or openai")
         client = OpenAI(timeout=15.0, max_retries=0) if mode == "openai" else None
         try:
-            with SqliteSaver.from_conn_string(str(directory / "checkpoints.sqlite")) as saver:
-                app.state.sandbox = Sandbox(directory / "sandbox.sqlite")
+            with ExitStack() as stack:
+                saver = stack.enter_context(SqliteSaver.from_conn_string(str(directory / "checkpoints.sqlite")))
+                _, token = sandbox_settings(directory)
+                http = sandbox_http
+                if http is None:
+                    http = stack.enter_context(httpx.Client(
+                        base_url=os.getenv("WEEK3_SANDBOX_URL", "http://127.0.0.1:8003"),
+                        timeout=float(os.getenv("WEEK3_SANDBOX_TIMEOUT_SECONDS", "3")),
+                    ))
+                app.state.sandbox = SandboxClient(http, Sandbox(directory / "sandbox.sqlite"), token)
                 drafter = openai_drafter(client, os.getenv("MODEL_NAME", "gpt-4.1-mini")) if client else draft_reply or fixture_draft
                 app.state.graph = build_graph(app.state.sandbox, saver, budget, drafter)
                 app.state.draft_mode = mode

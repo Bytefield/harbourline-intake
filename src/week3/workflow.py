@@ -1,11 +1,13 @@
 import re
+from time import perf_counter
 from collections.abc import Callable
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
-from .sandbox import Sandbox, TicketAction, ToolError
+from .http_sandbox import SandboxClient
+from .sandbox import TicketAction, ToolError
 
 POLICY_PATTERN = re.compile(r"\bHM-\d{5}\b", re.IGNORECASE)
 
@@ -47,7 +49,7 @@ def fixture_draft(clause: dict) -> str:
     return f"Thanks for following up. Clause {clause['clause_id']} says: {clause['text']}"
 
 
-def build_graph(sandbox: Sandbox, checkpointer, max_steps: int, draft_reply: Callable = fixture_draft):
+def build_graph(sandbox: SandboxClient, checkpointer, max_steps: int, draft_reply: Callable = fixture_draft):
     graph = StateGraph(SupportState)
 
     def bounded(name, step):
@@ -58,7 +60,10 @@ def build_graph(sandbox: Sandbox, checkpointer, max_steps: int, draft_reply: Cal
                     "status": "escalated", "error": "step_budget_exhausted",
                     "trace": event(state, "step_budget", "escalated", next_step=name, limit=max_steps),
                 }
-            return {"steps": used + 1, **step(state)}
+            started = perf_counter()
+            result = step(state)
+            result["trace"][len(state.get("trace", []))]["latency_ms"] = round((perf_counter() - started) * 1000, 2)
+            return {"steps": used + 1, **result}
         return run
 
     def lookup(state: SupportState):

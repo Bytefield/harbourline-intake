@@ -1,0 +1,16 @@
+{
+  "authorized_customer_status": 200,
+  "other_customer": {
+    "status": 404,
+    "response": {
+      "detail": "unknown_policy"
+    }
+  },
+  "nonexistent_customer": {
+    "status": 404,
+    "response": {
+      "detail": "unknown_policy"
+    }
+  },
+  "unauthenticated_status": 401
+}

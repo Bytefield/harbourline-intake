@@ -1,9 +1,6 @@
 import pytest
-from fastapi.testclient import TestClient
-
-from src.week3.app import make_app
+from scripts.run_week3 import access_evidence, sandbox_session
 from src.week3.sandbox import Sandbox, TicketAction, ToolError
-from src.week3.workflow import fixture_draft
 
 EMAIL = "My policy is HM-20418. Do I need a referral to see a dermatologist?"
 
@@ -20,15 +17,12 @@ def decide(client, run, decision):
 
 @pytest.fixture
 def client(tmp_path):
-    with TestClient(make_app(data_dir=tmp_path, draft_reply=fixture_draft)) as test_client:
+    with sandbox_session(tmp_path) as (test_client, _, _):
         yield test_client
 
 
 def test_approve_resumes_after_restart_and_updates_once(tmp_path):
-    def app():
-        return make_app(data_dir=tmp_path, draft_reply=fixture_draft)
-
-    with TestClient(app()) as first:
+    with sandbox_session(tmp_path) as (first, _, _):
         run = start(first)
         assert run["status"] == "awaiting_review"
         assert run["clause"]["clause_id"] == "4.2a"
@@ -36,7 +30,7 @@ def test_approve_resumes_after_restart_and_updates_once(tmp_path):
         assert not run["approval_recorded"]
         assert run["trace"][-1]["outcome"] == "waiting"
 
-    with TestClient(app()) as second:
+    with sandbox_session(tmp_path) as (second, _, _):
         assert second.get(f"/api/runs/{run['run_id']}").json() == run
         approved = decide(second, run, "approve")
         assert approved.status_code == 200
@@ -101,7 +95,7 @@ def test_write_boundary_requires_approval_bound_to_exact_draft(tmp_path):
 
 
 def test_budget_escalates_before_write_even_with_approval(tmp_path):
-    with TestClient(make_app(data_dir=tmp_path, max_steps=3, draft_reply=fixture_draft)) as client:
+    with sandbox_session(tmp_path, max_steps=3) as (client, _, _):
         pending = start(client)
         result = decide(client, pending, "approve").json()
         assert result["error"] == "step_budget_exhausted"
@@ -116,3 +110,21 @@ def test_ui_and_health(client):
     assert client.get("/intake-style.css").status_code == 200
     assert client.get("/approval-assets/app.js").status_code == 200
     assert client.post("/api/runs", json={"email": " ", "scenario": "normal"}).status_code == 422
+
+def test_http_credential_scope_and_write_permissions(tmp_path):
+    with sandbox_session(tmp_path) as (client, sandbox, headers):
+        assert access_evidence(sandbox, headers)["authorized_customer_status"] == 200
+        assert sandbox.get("/customers/HM-20418", headers={"Authorization": "Bearer invalid"}).status_code == 401
+        run = start(client)
+        action = {"run_id": run["run_id"], "customer_id": "customer-01", "clause_id": "4.2a", "draft": run["draft"]}
+        response = sandbox.post("/tickets/update", headers=headers, json={"action": action})
+        assert response.status_code == 403
+        assert response.json() == {"detail": "approval_required"}
+        store = sandbox.app.state.store
+        another_customer = TicketAction(**{**action, "customer_id": "customer-02"})
+        approval = store.record_approval(another_customer)
+        response = sandbox.post("/tickets/update", headers=headers, json={
+            "action": another_customer.model_dump(), "approval_id": approval,
+        })
+        assert response.status_code == 404
+        assert not store.ticket_updated(run["run_id"])

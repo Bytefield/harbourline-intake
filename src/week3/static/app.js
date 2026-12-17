@@ -52,8 +52,9 @@ function render(run) {
     const title = document.createElement("strong");
     title.textContent = `${event.sequence}. ${event.name.replaceAll("_", " ")}`;
     const detail = document.createElement("small");
+    const timing = event.latency_ms == null ? [] : [event.latency_ms + " ms"];
     const args = Object.entries(event.redacted_args).map(([key, value]) => `${key}: ${value}`);
-    detail.textContent = [event.outcome.replaceAll("_", " "), ...args].join(" | ");
+    detail.textContent = [event.outcome.replaceAll("_", " "), ...args, ...timing].join(" | ");
     content.append(title, detail);
     row.append(dot, content);
     return row;

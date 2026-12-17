@@ -2,7 +2,7 @@
   "fixture": "priya-follow-up",
   "scenario": "normal",
   "before_review": {
-    "run_id": "6f8fad29-733b-40ea-a6ad-5bf5bd412485",
+    "run_id": "5831b328-7e46-4f17-80e0-690384b818c3",
     "status": "awaiting_review",
     "ticket_status": "new",
     "approval_recorded": false,
@@ -16,7 +16,8 @@
         "redacted_args": {
           "policy": "[redacted]"
         },
-        "outcome": "found"
+        "outcome": "found",
+        "latency_ms": 2.47
       },
       {
         "sequence": 2,
@@ -24,13 +25,15 @@
         "redacted_args": {
           "clause_id": "4.2a"
         },
-        "outcome": "found"
+        "outcome": "found",
+        "latency_ms": 0.01
       },
       {
         "sequence": 3,
         "name": "draft",
         "redacted_args": {},
-        "outcome": "ready_for_review"
+        "outcome": "ready_for_review",
+        "latency_ms": 0.0
       },
       {
         "sequence": 4,
@@ -41,7 +44,7 @@
     ]
   },
   "after_review": {
-    "run_id": "6f8fad29-733b-40ea-a6ad-5bf5bd412485",
+    "run_id": "5831b328-7e46-4f17-80e0-690384b818c3",
     "status": "rejected",
     "ticket_status": "new",
     "approval_recorded": false,
@@ -55,7 +58,8 @@
         "redacted_args": {
           "policy": "[redacted]"
         },
-        "outcome": "found"
+        "outcome": "found",
+        "latency_ms": 2.47
       },
       {
         "sequence": 2,
@@ -63,13 +67,15 @@
         "redacted_args": {
           "clause_id": "4.2a"
         },
-        "outcome": "found"
+        "outcome": "found",
+        "latency_ms": 0.01
       },
       {
         "sequence": 3,
         "name": "draft",
         "redacted_args": {},
-        "outcome": "ready_for_review"
+        "outcome": "ready_for_review",
+        "latency_ms": 0.0
       },
       {
         "sequence": 4,

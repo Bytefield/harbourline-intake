@@ -45,6 +45,13 @@ From the activated environment above:
 
 ```bash
 pip install -e ".[dev,week3]"
+python -m scripts.setup_week3
+uvicorn src.week3.http_sandbox:app --host 127.0.0.1 --port 8003
+```
+
+In a second terminal, activate the same environment and start the approval desk:
+
+```bash
 uvicorn src.week3.app:app --host 127.0.0.1 --port 8002
 ```
 
@@ -54,6 +61,7 @@ Open [the approval desk](http://127.0.0.1:8002/). Prepare the sample draft, insp
 - [Memory decision](docs/memory.md) and [audit format](docs/audit-log.md). Run checkpoints and sandbox state live under the ignored `logs/week3/` directory, configurable with `WEEK3_DATA_DIR`.
 - `WEEK3_MAX_STEPS` defaults to six. It counts lookup, retrieval, generation and each write attempt. Waiting for review spends no steps.
 - The default `WEEK3_DRAFT_MODE=fixture` uses reproducible text. Set it to `openai` to draft with the configured `MODEL_NAME` and `OPENAI_API_KEY`; only the synthetic clause is sent to the model. The same approval gate applies in both modes.
-- The original Harbourline policy handbook and Week 2 access test were unavailable. Clause 4.2a is explicitly a synthetic fixture. The new access test verifies that the local adapter bound to Priya's scope cannot read another customer. A course-provided sandbox credential and the original Harbourline Week 2 access check remain unverified. The submitted Week 2 Filings Copilot test applies to a different dataset.
+- The HTTP sandbox binds its bearer credential to one customer on the server. With the same token, the authorized policy returns 200 while an unrelated policy and an unknown policy return the same 404. Requests without a token return 401. The sandbox also enforces approval when writing. Setup generates the credential in the ignored runtime directory. The agent and sandbox load it from there or from `WEEK3_SANDBOX_TOKEN`. Both processes use the same local `WEEK3_DATA_DIR`. The client defaults to port 8003 and a three-second timeout, configurable via `WEEK3_SANDBOX_URL` and `WEEK3_SANDBOX_TIMEOUT_SECONDS`.
+- Clause 4.2a is a synthetic fixture because the original Harbourline handbook was unavailable. The submitted Week 2 Filings Copilot project uses a different dataset. The committed Week 3 access trace exercises the equivalent boundary against this Harbourline sandbox.
 
-Run `python -m scripts.run_week3` to regenerate the approved, rejected and failed-tool JSON traces under `runs/week-3/`. Run `pytest -q` for the regression suite. Neither command needs an API key.
+Run `python -m scripts.run_week3` to regenerate the approved, rejected and failed-tool JSON traces and the scoped HTTP access evidence under `runs/week-3/`. Run `pytest -q` for the regression suite. Neither command needs an API key.

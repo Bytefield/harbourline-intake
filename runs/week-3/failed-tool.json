@@ -2,7 +2,7 @@
   "fixture": "priya-follow-up",
   "scenario": "sandbox_503",
   "before_review": {
-    "run_id": "b02258e7-2659-4db8-b9e1-28b89116a80b",
+    "run_id": "2f1dd21f-91b0-444a-b7a5-4927f28805bf",
     "status": "awaiting_review",
     "ticket_status": "new",
     "approval_recorded": false,
@@ -16,7 +16,8 @@
         "redacted_args": {
           "policy": "[redacted]"
         },
-        "outcome": "found"
+        "outcome": "found",
+        "latency_ms": 2.23
       },
       {
         "sequence": 2,
@@ -24,13 +25,15 @@
         "redacted_args": {
           "clause_id": "4.2a"
         },
-        "outcome": "found"
+        "outcome": "found",
+        "latency_ms": 0.0
       },
       {
         "sequence": 3,
         "name": "draft",
         "redacted_args": {},
-        "outcome": "ready_for_review"
+        "outcome": "ready_for_review",
+        "latency_ms": 0.0
       },
       {
         "sequence": 4,
@@ -41,7 +44,7 @@
     ]
   },
   "after_review": {
-    "run_id": "b02258e7-2659-4db8-b9e1-28b89116a80b",
+    "run_id": "2f1dd21f-91b0-444a-b7a5-4927f28805bf",
     "status": "escalated",
     "ticket_status": "new",
     "approval_recorded": true,
@@ -55,7 +58,8 @@
         "redacted_args": {
           "policy": "[redacted]"
         },
-        "outcome": "found"
+        "outcome": "found",
+        "latency_ms": 2.23
       },
       {
         "sequence": 2,
@@ -63,13 +67,15 @@
         "redacted_args": {
           "clause_id": "4.2a"
         },
-        "outcome": "found"
+        "outcome": "found",
+        "latency_ms": 0.0
       },
       {
         "sequence": 3,
         "name": "draft",
         "redacted_args": {},
-        "outcome": "ready_for_review"
+        "outcome": "ready_for_review",
+        "latency_ms": 0.0
       },
       {
         "sequence": 4,
@@ -83,7 +89,8 @@
         "redacted_args": {
           "attempt": 1
         },
-        "outcome": "sandbox_503"
+        "outcome": "sandbox_503",
+        "latency_ms": 2.93
       },
       {
         "sequence": 6,
@@ -91,7 +98,8 @@
         "redacted_args": {
           "attempt": 2
         },
-        "outcome": "sandbox_503"
+        "outcome": "sandbox_503",
+        "latency_ms": 2.89
       },
       {
         "sequence": 7,
