@@ -1,0 +1,82 @@
+{
+  "fixture": "priya-follow-up",
+  "scenario": "normal",
+  "before_review": {
+    "run_id": "6f8fad29-733b-40ea-a6ad-5bf5bd412485",
+    "status": "awaiting_review",
+    "ticket_status": "new",
+    "approval_recorded": false,
+    "steps": 3,
+    "max_steps": 6,
+    "error": null,
+    "trace": [
+      {
+        "sequence": 1,
+        "name": "lookup_customer",
+        "redacted_args": {
+          "policy": "[redacted]"
+        },
+        "outcome": "found"
+      },
+      {
+        "sequence": 2,
+        "name": "search_policy",
+        "redacted_args": {
+          "clause_id": "4.2a"
+        },
+        "outcome": "found"
+      },
+      {
+        "sequence": 3,
+        "name": "draft",
+        "redacted_args": {},
+        "outcome": "ready_for_review"
+      },
+      {
+        "sequence": 4,
+        "name": "human_review",
+        "redacted_args": {},
+        "outcome": "waiting"
+      }
+    ]
+  },
+  "after_review": {
+    "run_id": "6f8fad29-733b-40ea-a6ad-5bf5bd412485",
+    "status": "rejected",
+    "ticket_status": "new",
+    "approval_recorded": false,
+    "steps": 3,
+    "max_steps": 6,
+    "error": null,
+    "trace": [
+      {
+        "sequence": 1,
+        "name": "lookup_customer",
+        "redacted_args": {
+          "policy": "[redacted]"
+        },
+        "outcome": "found"
+      },
+      {
+        "sequence": 2,
+        "name": "search_policy",
+        "redacted_args": {
+          "clause_id": "4.2a"
+        },
+        "outcome": "found"
+      },
+      {
+        "sequence": 3,
+        "name": "draft",
+        "redacted_args": {},
+        "outcome": "ready_for_review"
+      },
+      {
+        "sequence": 4,
+        "name": "human_review",
+        "redacted_args": {},
+        "outcome": "rejected"
+      }
+    ]
+  }
+}

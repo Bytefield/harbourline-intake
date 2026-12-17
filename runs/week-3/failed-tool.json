@@ -1,0 +1,104 @@
+{
+  "fixture": "priya-follow-up",
+  "scenario": "sandbox_503",
+  "before_review": {
+    "run_id": "b02258e7-2659-4db8-b9e1-28b89116a80b",
+    "status": "awaiting_review",
+    "ticket_status": "new",
+    "approval_recorded": false,
+    "steps": 3,
+    "max_steps": 6,
+    "error": null,
+    "trace": [
+      {
+        "sequence": 1,
+        "name": "lookup_customer",
+        "redacted_args": {
+          "policy": "[redacted]"
+        },
+        "outcome": "found"
+      },
+      {
+        "sequence": 2,
+        "name": "search_policy",
+        "redacted_args": {
+          "clause_id": "4.2a"
+        },
+        "outcome": "found"
+      },
+      {
+        "sequence": 3,
+        "name": "draft",
+        "redacted_args": {},
+        "outcome": "ready_for_review"
+      },
+      {
+        "sequence": 4,
+        "name": "human_review",
+        "redacted_args": {},
+        "outcome": "waiting"
+      }
+    ]
+  },
+  "after_review": {
+    "run_id": "b02258e7-2659-4db8-b9e1-28b89116a80b",
+    "status": "escalated",
+    "ticket_status": "new",
+    "approval_recorded": true,
+    "steps": 5,
+    "max_steps": 6,
+    "error": "sandbox_503",
+    "trace": [
+      {
+        "sequence": 1,
+        "name": "lookup_customer",
+        "redacted_args": {
+          "policy": "[redacted]"
+        },
+        "outcome": "found"
+      },
+      {
+        "sequence": 2,
+        "name": "search_policy",
+        "redacted_args": {
+          "clause_id": "4.2a"
+        },
+        "outcome": "found"
+      },
+      {
+        "sequence": 3,
+        "name": "draft",
+        "redacted_args": {},
+        "outcome": "ready_for_review"
+      },
+      {
+        "sequence": 4,
+        "name": "human_review",
+        "redacted_args": {},
+        "outcome": "approved"
+      },
+      {
+        "sequence": 5,
+        "name": "update_ticket",
+        "redacted_args": {
+          "attempt": 1
+        },
+        "outcome": "sandbox_503"
+      },
+      {
+        "sequence": 6,
+        "name": "update_ticket",
+        "redacted_args": {
+          "attempt": 2
+        },
+        "outcome": "sandbox_503"
+      },
+      {
+        "sequence": 7,
+        "name": "escalate",
+        "redacted_args": {},
+        "outcome": "sandbox_503"
+      }
+    ]
+  }
+}

@@ -36,3 +36,24 @@ Start the local UI with `uvicorn src.main:app --host 127.0.0.1 --port 8000`, the
 The local run history, including email text, is saved to `logs/intake-traces.jsonl` and ignored by Git. It is intended for local use with fictional samples; handle real customer data according to the client's privacy requirements. The API has no authentication and binds to localhost by default; it is not a production deployment.
 
 Run automated checks and see line coverage with `pytest --cov=src --cov=scripts --cov-report=term-missing`. The UI is also available without the model for browsing samples and previous traces, but running a new intake needs a configured API key.
+
+## Week 3: Approval desk
+
+The [Maven assignment](https://maven.com/tailabs/ai-forward-deployed-engineer/2/syllabus/modules/9f3352/227be4316a731c10) follows Priya's Harbourline ticket. The public TAI teaching example uses Meridian Clinic. This implementation follows Maven's Harbourline workflow.
+
+From the activated environment above:
+
+```bash
+pip install -e ".[dev,week3]"
+uvicorn src.week3.app:app --host 127.0.0.1 --port 8002
+```
+
+Open [the approval desk](http://127.0.0.1:8002/). Prepare the sample draft, inspect its source, and approve or reject it. For the failure path, select **Sandbox outage (503)**, prepare a draft and approve. The two attempts appear in the execution trace, and the ticket remains new. The most recent run can be restored on reload. The application is intended for a single local operator using synthetic data.
+
+- [Graph and review interrupt](src/week3/workflow.py). The three tools are `lookup_customer`, `search_policy` and `update_ticket` in [the sandbox](src/week3/sandbox.py). The ticket tool requires an approval record tied to the exact proposed update.
+- [Memory decision](docs/memory.md) and [audit format](docs/audit-log.md). Run checkpoints and sandbox state live under the ignored `logs/week3/` directory, configurable with `WEEK3_DATA_DIR`.
+- `WEEK3_MAX_STEPS` defaults to six. It counts lookup, retrieval, generation and each write attempt. Waiting for review spends no steps.
+- The default `WEEK3_DRAFT_MODE=fixture` uses reproducible text. Set it to `openai` to draft with the configured `MODEL_NAME` and `OPENAI_API_KEY`; only the synthetic clause is sent to the model. The same approval gate applies in both modes.
+- The original Harbourline policy handbook and Week 2 access test were unavailable. Clause 4.2a is explicitly a synthetic fixture. The new access test verifies that the local adapter bound to Priya's scope cannot read another customer. A course-provided sandbox credential and the original Harbourline Week 2 access check remain unverified. The submitted Week 2 Filings Copilot test applies to a different dataset.
+
+Run `python -m scripts.run_week3` to regenerate the approved, rejected and failed-tool JSON traces under `runs/week-3/`. Run `pytest -q` for the regression suite. Neither command needs an API key.
